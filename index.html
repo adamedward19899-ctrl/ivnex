@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ivnex.ai | Hospitality Hub</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .chat-container { width: 400px; height: 550px; background: white; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden; }
+        .chat-header { background: #007bff; color: white; padding: 15px; font-size: 18px; font-weight: bold; text-align: center; }
+        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .message { padding: 10px 14px; border-radius: 8px; max-width: 75%; line-height: 1.4; font-size: 14px; }
+        .user { background: #007bff; color: white; align-self: flex-end; }
+        .ai { background: #e9ecef; color: #333; align-self: flex-start; }
+        .chat-input-area { display: flex; padding: 15px; border-top: 1px solid #eee; background: #fff; }
+        .chat-input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 6px; outline: none; font-size: 14px; }
+        .chat-submit { background: #007bff; color: white; border: none; padding: 0 15px; margin-left: 8px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">🏢 ivnex.ai Hospitality Assistant</div>
+    <div id="chat-box" class="chat-messages">
+        <div class="message ai">Hello! I am ivnex.ai. Ask me anything about The Grand Bistro!</div>
+    </div>
+    <div class="chat-input-area">
+        <input type="text" id="user-input" class="chat-input" placeholder="Type a guest enquiry..." onkeypress="handleKey(event)">
+        <button class="chat-submit" onclick="sendToAI()">Send</button>
+    </div>
+</div>
+
+<script>
+    function handleKey(e) { if (e.key === 'Enter') sendToAI(); }
+
+    async function sendToAI() {
+        const input = document.getElementById('user-input');
+        const box = document.getElementById('chat-box');
+        const text = input.value.trim();
+        if (!text) return;
+
+        box.innerHTML += `<div class="message user">${text}</div>`;
+        input.value = '';
+        box.scrollTop = box.scrollHeight;
+
+        const context = "You are ivnex.ai, an assistant for The Grand Bistro. Hours: 12pm-11pm. Free parking. No swimming pool. Keep answers short.";
+
+        try {
+            const response = await fetch('http://localhost:11434/api/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    model: 'gemma4',
+                    prompt: `Context: ${context}\n\nQuestion: ${text}\nAnswer:`,
+                    stream: false
+                })
+            });
+            const data = await response.json();
+            
+            box.innerHTML += `<div class="message ai">${data.response.trim()}</div>`;
+            box.scrollTop = box.scrollHeight;
+        } catch (err) {
+            box.innerHTML += `<div class="message ai" style="color: red;">Error: Make sure your background Ollama app is running!</div>`;
+        }
+    }
+</script>
+
+</body>
+</html>
